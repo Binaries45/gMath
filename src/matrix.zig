@@ -22,7 +22,7 @@ pub fn Mat(R: comptime_int, C: comptime_int, T: type) type {
 
         /// returns the zero matrix
         pub fn zero() M {
-            return @splat(V.splat(@as(T, 0)));
+            return .{ .m = @splat(V.splat(@as(T, 0))) };
         }
 
         /// returns the identity matrix
