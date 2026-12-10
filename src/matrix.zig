@@ -53,8 +53,43 @@ pub fn Mat(R: comptime_int, C: comptime_int, T: type) type {
             return res;
         }
 
+        fn MulRetTy(B: type) type {
+            // same matrix
+            if (B == M and C == R) return M;
+            // matrix x matrix (different dimensions)
+            if (B == Mat(C,1,T)) return Mat(R,1,T);
+            if (B == Mat(C,2,T)) return Mat(R,2,T);
+            if (B == Mat(C,3,T)) return Mat(R,3,T);
+            // TODO : matrix x vector
+            @compileError("Invalid type for matrix multiplication " ++ @typeName(B));
+        }
+
+        /// multiply two square matrices
+        fn mulSquare(a: M, b: M) M {
+            var res: M = .zero;
+            // maybe specialize based on size  
+            inline for (0..C) |i| {
+                inline for (0..C) |k| {
+                    const r = a.m[i].v[k];
+                    inline for (0..C) |j| {
+                        res.m[i].v[j] = r * b.m[k].v[j];
+                    }
+                }
+            }
+
+            return res;
+        }
+
+        /// multiply a matrix by another matrix or a vector
+        pub fn mul(a: M, b: anytype) MulRetTy(@TypeOf(b)) {
+            if (MulRetTy(@TypeOf(b)) == M) return a.mulSquare(b);
+            // TODO : other combinations 
+            @compileError("invalid types for matrix multiplication");
+        }
+
         // TODO : 
         // - scalar ops
+        // - To array functions to flatten the matrix into a single array
         // - mul (mat x vec, vec x mat, mat x mat)
         //   - generic mul handling all of the above
     };
@@ -94,10 +129,10 @@ pub fn rotate(angle: f32, axis_unorm: Vec3) Mat4 {
 }
 
 /// 
-pub fn lookat(eye: Vec3, center: Vec3, up: Vec3) Mat4 {
+pub fn lookat(pos: Vec3, target: Vec3, up: Vec3) Mat4 {
     var res: Mat4 = .zero();
     
-    const f = center.sub(eye).normalize();
+    const f = target.sub(pos).normalize();
     const s = f.cross(up).normalize();
     const u = s.cross(f);
 
@@ -113,9 +148,9 @@ pub fn lookat(eye: Vec3, center: Vec3, up: Vec3) Mat4 {
     res.m[2].v[1] =  u.v[2];
     res.m[2].v[2] = -f.v[2];
 
-    res.m[3].v[0] = -s.dot(eye);
-    res.m[3].v[1] = -u.dot(eye);
-    res.m[3].v[2] =  f.dot(eye);
+    res.m[3].v[0] = -s.dot(pos);
+    res.m[3].v[1] = -u.dot(pos);
+    res.m[3].v[2] =  f.dot(pos);
     res.m[3].v[3] =  1.0;
 
     return res;
