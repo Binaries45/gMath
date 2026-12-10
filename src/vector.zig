@@ -48,17 +48,17 @@ pub fn Vec(N: comptime_int, T: type) type {
 
         /// add some scalar to each element in the vector
         pub fn addScalar(v: V, s: T) V {
-            return .{ .v = v.v + V.splat(s) };
+            return .{ .v = v.v + V.splat(s).v };
         }
         
         /// subtract some scalar from each element in the vector
         pub fn subScalar(v: V, s: T) V {
-            return .{ .v = v.v - V.splat(s) };
+            return .{ .v = v.v - V.splat(s).v };
         }
         
         /// multiply some scalar by each element in the vector
         pub fn mulScalar(v: V, s: T) V {
-            return .{ .v = v.v * V.splat(s) };
+            return .{ .v = v.v * V.splat(s).v };
         }
         
         /// divide each element in the vector by some scalar
@@ -85,14 +85,14 @@ pub fn Vec(N: comptime_int, T: type) type {
             return .{ .v = .{
                 a.v[1] * b.v[2] - a.v[2] * b.v[1],
                 a.v[2] * b.v[0] - a.v[0] * b.v[2],
-                a.v[1] * b.v[0] - a.v[0] * b.v[1],
+                a.v[0] * b.v[1] - a.v[1] * b.v[0],
             }};
         }
 
         /// normalize a vector
         pub fn normalize(v: V) V {
             const l = v.len();
-            if (l == 0.0) {
+            if (l != 0.0) {
                 return v.divScalar(l);
             } else {
                 return .zero;

@@ -26,7 +26,7 @@ pub fn Mat(R: comptime_int, C: comptime_int, T: type) type {
         }
 
         /// returns the identity matrix
-        pub fn indentity() M {
+        pub fn identity() M {
             var res: M = .zero();
             inline for (0..C) |i| res.m[i].v[i] = @as(T, 1);
             return res;
@@ -81,14 +81,20 @@ pub fn Mat(R: comptime_int, C: comptime_int, T: type) type {
         fn mulSquare(a: M, b: M) M {
             var res: M = .zero();
             // maybe specialize based on size  
-            inline for (0..C) |i| {
+            inline for (0..C) |j| {
                 inline for (0..C) |k| {
-                    const r = a.m[i].v[k];
-                    inline for (0..C) |j| {
-                        res.m[i].v[j] = r * b.m[k].v[j];
-                    }
+                    res.m[j] = res.m[j].add(a.m[k].mulScalar(b.m[j].v[k]));
                 }
             }
+
+            // inline for (0..C) |i| {
+            //     inline for (0..C) |k| {
+            //         const r = a.m[i].v[k];
+            //         inline for (0..C) |j| {
+            //             res.m[i].v[j] += r * b.m[k].v[j];
+            //         }
+            //     }
+            // }
 
             return res;
         }
@@ -112,7 +118,7 @@ pub fn Mat(R: comptime_int, C: comptime_int, T: type) type {
 
 /// create a translation matrix from the given vector
 pub fn translate(t: Vec3) Mat4 {
-    var res: Mat4 = .indentity();
+    var res: Mat4 = .identity();
     res.m[3].v[0] = t.v[0];
     res.m[3].v[1] = t.v[1];
     res.m[3].v[2] = t.v[2];
@@ -121,7 +127,7 @@ pub fn translate(t: Vec3) Mat4 {
 
 ///
 pub fn rotate(angle: f32, axis_unorm: Vec3) Mat4 {
-    var res: Mat4 = .indentity();
+    var res: Mat4 = .identity();
     
     const axis = axis_unorm.normalize();
     const sin_theta = math.sin(radians(angle));
@@ -172,15 +178,17 @@ pub fn lookat(pos: Vec3, target: Vec3, up: Vec3) Mat4 {
 /// construct a perpective projection matrix from the given params
 pub fn persp(fov: f32, aspect: f32, near: f32, far: f32) Mat4 {
     const M = Mat4;
-    var res: M = .indentity();
+    var res: M = .identity();
 
     const t = std.math.tan(fov * (std.math.pi / 360.0));
 
-    res.m[0].v[0] = 1 / t;
-    res.m[1].v[1] = aspect / t;
+    res.m[0].v[0] = 1 / (aspect * t);
+    res.m[1].v[1] = 1 / t;
     res.m[2].v[3] = -1;
-    res.m[2].v[2] = (near + far) / (near - far);
-    res.m[3].v[2] = (2 * near * far) / (near - far);
+    // res.m[2].v[2] = (near + far) / (near - far);
+    // res.m[3].v[2] = (2 * near * far) / (near - far);
+    res.m[2].v[2] = far / (near - far);
+    res.m[3].v[2] = (near * far) / (near - far);
     res.m[3].v[3] = 0;
 
     return res;
