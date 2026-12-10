@@ -37,6 +37,19 @@ pub fn Mat(R: comptime_int, C: comptime_int, T: type) type {
             // TODO : this
         // }
 
+        pub fn toArray(m: M) [C*R]T {
+            var res: [C*R]T = @splat(0);
+
+            inline for (0..C) |i| {
+                const v = m.m[i].v;
+                inline for (0..R) |j| {
+                    res[i * C + j] = v[j];
+                }
+            }
+
+            return res;
+        }
+
         /// transpose the given matrix
         pub fn transpose(m: M) Mat(C, R, T) {
             // if (C == 4 and R == 4) return transpose4(m);
