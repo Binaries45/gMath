@@ -174,7 +174,7 @@ pub fn persp(fov: f32, aspect: f32, near: f32, far: f32) Mat4 {
     const M = Mat4;
     var res: M = .indentity();
 
-    const t = std.math.tan(fov * (std.math.pi / 360));
+    const t = std.math.tan(fov * (std.math.pi / 360.0));
 
     res.m[0].v[0] = 1 / t;
     res.m[1].v[1] = aspect / t;
