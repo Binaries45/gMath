@@ -83,9 +83,9 @@ pub fn Vec(N: comptime_int, T: type) type {
         /// vector cross product
         pub fn cross(a: V, b: V) V {
             return .{ .v = .{
-                a[1] * b[2] - a[2] * b[1],
-                a[2] * b[0] - a[0] * b[2],
-                a[1] * b[0] - a[0] * b[1],
+                a.v[1] * b.v[2] - a.v[2] * b.v[1],
+                a.v[2] * b.v[0] - a.v[0] * b.v[2],
+                a.v[1] * b.v[0] - a.v[0] * b.v[1],
             }};
         }
 
