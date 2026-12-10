@@ -63,7 +63,7 @@ pub fn Vec(N: comptime_int, T: type) type {
         
         /// divide each element in the vector by some scalar
         pub fn divScalar(v: V, s: T) V {
-            return .{ .v = v.v / V.splat(s) };
+            return .{ .v = v.v / V.splat(s).v };
         }
 
         /// return the dot product of two vectors
