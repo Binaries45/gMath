@@ -79,7 +79,7 @@ pub fn Mat(R: comptime_int, C: comptime_int, T: type) type {
 
         /// multiply two square matrices
         fn mulSquare(a: M, b: M) M {
-            var res: M = .zero;
+            var res: M = .zero();
             // maybe specialize based on size  
             inline for (0..C) |i| {
                 inline for (0..C) |k| {
